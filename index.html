@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoSeCo SOS</title>
+  <style>
+    /* ======================================================
+       UTILITY CSS – Tailwind-Ersatz (vollständig offline)
+       ====================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    body   { font-family: 'Inter', system-ui, -apple-system, sans-serif; margin: 0; }
+    button { font-family: inherit; }
+    table  { border-collapse: collapse; }
+
+    /* Display */
+    .flex        { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid        { display: grid; }
+    .block       { display: block; }
+    .hidden      { display: none; }
+
+    /* Flexbox */
+    .flex-col        { flex-direction: column; }
+    .flex-1          { flex: 1 1 0%; }
+    .flex-shrink-0   { flex-shrink: 0; }
+    .flex-wrap       { flex-wrap: wrap; }
+    .items-center    { align-items: center; }
+    .items-start     { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center  { justify-content: center; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+
+    /* Grid */
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* Sizing */
+    .h-screen { height: 100vh; }
+    .h-5  { height: 1.25rem; }
+    .h-6  { height: 1.5rem; }
+    .h-7  { height: 1.75rem; }
+    .w-5  { width: 1.25rem; }
+    .w-6  { width: 1.5rem; }
+    .w-7  { width: 1.75rem; }
+    .w-14 { width: 3.5rem; }
+    .w-56 { width: 14rem; }
+    .w-full { width: 100%; }
+    .max-w-4xl { max-width: 56rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+
+    /* Overflow */
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+
+    /* Padding */
+    .p-0 { padding: 0; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-2 { padding-left: 0.5rem;  padding-right: 0.5rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem;    padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1    { padding-top: 0.25rem;  padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2    { padding-top: 0.5rem;   padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3    { padding-top: 0.75rem;  padding-bottom: 0.75rem; }
+    .py-5    { padding-top: 1.25rem;  padding-bottom: 1.25rem; }
+    .py-12   { padding-top: 3rem;     padding-bottom: 3rem; }
+    .py-16   { padding-top: 4rem;     padding-bottom: 4rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pr-4 { padding-right: 1rem; }
+
+    /* Margin */
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1    { margin-top: 0.25rem; }
+    .mt-2    { margin-top: 0.5rem; }
+    .mt-3    { margin-top: 0.75rem; }
+    .mt-4    { margin-top: 1rem; }
+    .mb-1    { margin-bottom: 0.25rem; }
+    .mb-2    { margin-bottom: 0.5rem; }
+    .mb-3    { margin-bottom: 0.75rem; }
+    .mb-4    { margin-bottom: 1rem; }
+    .mb-5    { margin-bottom: 1.25rem; }
+    .mb-6    { margin-bottom: 1.5rem; }
+
+    /* Space Y */
+    .space-y-0\.5 > * + * { margin-top: 0.125rem; }
+    .space-y-1    > * + * { margin-top: 0.25rem; }
+    .space-y-2    > * + * { margin-top: 0.5rem; }
+    .space-y-3    > * + * { margin-top: 0.75rem; }
+    .space-y-4    > * + * { margin-top: 1rem; }
+
+    /* Typography */
+    .text-xs   { font-size: 0.75rem;  line-height: 1rem; }
+    .text-sm   { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem;     line-height: 1.5rem; }
+    .text-lg   { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl   { font-size: 1.25rem;  line-height: 1.75rem; }
+    .text-2xl  { font-size: 1.5rem;   line-height: 2rem; }
+    .text-3xl  { font-size: 1.875rem; line-height: 2.25rem; }
+    .font-medium   { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold     { font-weight: 700; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .text-left    { text-align: left; }
+    .text-right   { text-align: right; }
+    .text-center  { text-align: center; }
+    .leading-relaxed { line-height: 1.625; }
+    .uppercase       { text-transform: uppercase; }
+    .italic          { font-style: italic; }
+    .tracking-tight  { letter-spacing: -0.025em; }
+    .tracking-wide   { letter-spacing: 0.025em; }
+
+    /* Border Radius */
+    .rounded      { border-radius: 0.25rem; }
+    .rounded-md   { border-radius: 0.375rem; }
+    .rounded-lg   { border-radius: 0.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* Borders */
+    .border     { border-width: 1px; border-style: solid; }
+    .border-b   { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-t   { border-top-width: 1px; border-top-style: solid; }
+    .border-l-4 { border-left-width: 4px; border-left-style: solid; }
+    .last\:border-0:last-child { border-width: 0 !important; }
+
+    /* Border Colors */
+    .border-slate-100   { border-color: #f1f5f9; }
+    .border-slate-200   { border-color: #e2e8f0; }
+    .border-slate-700   { border-color: #334155; }
+    .border-red-200     { border-color: #fecaca; }
+    .border-amber-200   { border-color: #fde68a; }
+    .border-indigo-200  { border-color: #c7d2fe; }
+    .border-indigo-300  { border-color: #a5b4fc; }
+    .border-indigo-600  { border-color: #4f46e5; }
+    .border-emerald-400 { border-color: #34d399; }
+    .border-amber-400   { border-color: #fbbf24; }
+    .border-indigo-400  { border-color: #818cf8; }
+    .border-purple-400  { border-color: #c084fc; }
+    .border-rose-400    { border-color: #fb7185; }
+
+    /* Text Colors */
+    .text-white      { color: #ffffff; }
+    .text-slate-200  { color: #e2e8f0; }
+    .text-slate-400  { color: #94a3b8; }
+    .text-slate-500  { color: #64748b; }
+    .text-slate-600  { color: #475569; }
+    .text-slate-700  { color: #334155; }
+    .text-slate-800  { color: #1e293b; }
+    .text-indigo-400 { color: #818cf8; }
+    .text-indigo-600 { color: #4f46e5; }
+    .text-indigo-700 { color: #4338ca; }
+    .text-indigo-900 { color: #312e81; }
+    .text-emerald-500 { color: #10b981; }
+    .text-emerald-600 { color: #059669; }
+    .text-emerald-700 { color: #047857; }
+    .text-amber-500  { color: #f59e0b; }
+    .text-amber-600  { color: #d97706; }
+    .text-amber-700  { color: #b45309; }
+    .text-amber-800  { color: #92400e; }
+    .text-red-500    { color: #ef4444; }
+    .text-red-600    { color: #dc2626; }
+    .text-red-800    { color: #991b1b; }
+    .text-purple-700 { color: #7e22ce; }
+    .text-rose-700   { color: #be123c; }
+
+    /* Background Colors */
+    .bg-white       { background-color: #ffffff; }
+    .bg-slate-50    { background-color: #f8fafc; }
+    .bg-slate-100   { background-color: #f1f5f9; }
+    .bg-slate-200   { background-color: #e2e8f0; }
+    .bg-slate-800   { background-color: #1e293b; }
+    .bg-indigo-50   { background-color: #eef2ff; }
+    .bg-indigo-100  { background-color: #e0e7ff; }
+    .bg-indigo-500  { background-color: #6366f1; }
+    .bg-indigo-600  { background-color: #4f46e5; }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-red-50      { background-color: #fef2f2; }
+    .bg-amber-50    { background-color: #fffbeb; }
+
+    /* Cursor */
+    .cursor-pointer { cursor: pointer; }
+
+    /* Position */
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0  { top: 0; right: 0; bottom: 0; left: 0; }
+
+    /* Z-Index */
+    .z-10 { z-index: 10; }
+
+    /* Transitions */
+    .transition-all    { transition: all 0.15s ease; }
+    .transition-colors { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+
+    /* Hover States */
+    .hover\:border-indigo-300:hover { border-color: #a5b4fc; }
+    .hover\:text-indigo-600:hover   { color: #4f46e5; }
+
+    /* ======================================================
+       KOMPONENTEN-STYLES
+       ====================================================== */
+    .nav-item { transition: background 0.15s, color 0.15s; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); }
+    .nav-item.active { background: #4f46e5; }
+    .fade-in { animation: fadeIn 0.2s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .spinner { animation: spin 0.8s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .risk-high   { background: #fee2e2; color: #b91c1c; }
+    .risk-medium { background: #fef3c7; color: #92400e; }
+    .risk-low    { background: #d1fae5; color: #065f46; }
+    .badge-proposal    { background: #e0e7ff; color: #3730a3; }
+    .badge-needs       { background: #fce7f3; color: #9d174d; }
+    .badge-negotiation { background: #dcfce7; color: #14532d; }
+    .badge-qualified   { background: #f3f4f6; color: #374151; }
+    .btn-primary { background:#4f46e5; color:#fff; border-radius:6px; padding:8px 18px; font-size:14px; font-weight:500; cursor:pointer; transition:background 0.15s; border:none; }
+    .btn-primary:hover { background:#4338ca; }
+    .btn-secondary { background:#f1f5f9; color:#374151; border-radius:6px; padding:8px 18px; font-size:14px; font-weight:500; cursor:pointer; border:1px solid #e2e8f0; transition:background 0.15s; }
+    .btn-secondary:hover { background:#e2e8f0; }
+    .btn-success { background:#059669; color:#fff; border-radius:6px; padding:8px 18px; font-size:14px; font-weight:500; cursor:pointer; transition:background 0.15s; border:none; }
+    .btn-success:hover { background:#047857; }
+    .btn-danger  { background:#dc2626; color:#fff; border-radius:6px; padding:8px 18px; font-size:14px; font-weight:500; cursor:pointer; border:none; }
+    .card { background:#fff; border-radius:10px; border:1px solid #e2e8f0; padding:20px; }
+    .section-title { font-size:11px; font-weight:600; letter-spacing:0.08em; color:#94a3b8; text-transform:uppercase; margin-bottom:12px; }
+    textarea, input[type=text] { width:100%; border:1px solid #e2e8f0; border-radius:6px; padding:10px 12px; font-size:14px; outline:none; resize:vertical; font-family:inherit; }
+    textarea:focus, input[type=text]:focus { border-color:#4f46e5; box-shadow:0 0 0 3px rgba(79,70,229,0.1); }
+    .approved-banner { background:#d1fae5; border:1px solid #6ee7b7; border-radius:8px; padding:12px 16px; color:#065f46; font-size:14px; font-weight:500; }
+    .rejected-banner { background:#fee2e2; border:1px solid #fca5a5; border-radius:8px; padding:12px 16px; color:#b91c1c; font-size:14px; font-weight:500; }
+    .processing-overlay { position:absolute; inset:0; background:rgba(255,255,255,0.85); display:flex; align-items:center; justify-content:center; border-radius:10px; z-index:10; }
+    .deal-row:hover { background:#f8fafc; cursor:pointer; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- ── SIDEBAR ─────────────────────────────────────────── -->
+  <aside class="w-56 bg-slate-800 text-slate-200 flex flex-col flex-shrink-0">
+    <div class="px-5 py-5 border-b border-slate-700">
+      <div class="text-white font-bold text-base tracking-tight">RoSeCo SOS</div>
+      <div class="text-slate-400 text-xs mt-0.5">Sales Operating System</div>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-0.5 text-sm" id="sidebar-nav">
+      <button onclick="navigate('dashboard')"     class="nav-item active w-full text-left px-3 py-2.5 rounded-md flex items-center gap-3" data-view="dashboard">
+        <span>🏠</span> Dashboard
+      </button>
+      <button onclick="navigate('briefing')"      class="nav-item w-full text-left px-3 py-2.5 rounded-md flex items-center gap-3" data-view="briefing">
+        <span>📋</span> Termin-Briefing
+      </button>
+      <button onclick="navigate('postcall')"      class="nav-item w-full text-left px-3 py-2.5 rounded-md flex items-center gap-3" data-view="postcall">
+        <span>⚡</span> Post-Call Review
+      </button>
+      <button onclick="navigate('pipeline')"      class="nav-item w-full text-left px-3 py-2.5 rounded-md flex items-center gap-3" data-view="pipeline">
+        <span>📊</span> Pipeline
+      </button>
+      <button onclick="navigate('intake')"        class="nav-item w-full text-left px-3 py-2.5 rounded-md flex items-center gap-3" data-view="intake">
+        <span>🎙️</span> Voice/Text Intake
+      </button>
+      <button onclick="navigate('leadership')"    class="nav-item w-full text-left px-3 py-2.5 rounded-md flex items-center gap-3" data-view="leadership">
+        <span>📈</span> Leadership Board
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-700">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-full bg-indigo-500 flex items-center justify-center text-white text-xs font-bold">TM</div>
+        <div>
+          <div class="text-sm font-medium text-slate-200">Thomas Maier</div>
+          <div class="text-xs text-slate-400">Außendienst</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ───────────────────────────────────── -->
+  <main class="flex-1 overflow-y-auto bg-slate-50" id="main">
+    <!-- rendered by JS -->
+  </main>
+</div>
+
+<script>
+// ──────────────────────────────────────────────────────────────
+// MOCK DATA
+// ──────────────────────────────────────────────────────────────
+const data = {
+  deals: [
+    { id:'d1', account:'Muster GmbH',        title:'Wartungsvertrag 2025',     value:48000,  stage:'Proposal',      prob_rep:70, prob_ai:52, risk:'medium', days_inactive:5,  offer_age:5,  days_in_stage:18 },
+    { id:'d2', account:'Technik AG',          title:'Servicepaket Enterprise',  value:85000,  stage:'Negotiation',   prob_rep:80, prob_ai:74, risk:'low',    days_inactive:2,  offer_age:3,  days_in_stage:6  },
+    { id:'d3', account:'Bau & Plan GmbH',     title:'Jahresrahmenvertrag',      value:32000,  stage:'Needs Analysis',prob_rep:60, prob_ai:38, risk:'high',   days_inactive:14, offer_age:0,  days_in_stage:22 },
+    { id:'d4', account:'Logistik Süd KG',     title:'Maschinenwartung Q3',      value:18500,  stage:'Qualified',     prob_rep:45, prob_ai:51, risk:'low',    days_inactive:3,  offer_age:0,  days_in_stage:9  },
+    { id:'d5', account:'Metall Kraft GmbH',   title:'Retrofit-Paket Linie 3',   value:127000, stage:'Proposal',      prob_rep:65, prob_ai:59, risk:'medium', days_inactive:8,  offer_age:11, days_in_stage:14 },
+  ],
+  alerts: [
+    { type:'warning', text:'Angebot AN-2025-0341 (Muster GmbH) ist seit 5 Tagen offen – kein Feedback.' },
+    { type:'danger',  text:'Bau & Plan GmbH: 14 Tage ohne Aktivität. No-Decision-Risiko: Hoch.' },
+    { type:'warning', text:'Metall Kraft GmbH: Angebot 11 Tage alt – Follow-up Tag 14 in 3 Tagen.' },
+  ],
+  appointments: [
+    { id:'a1', time:'10:00', duration:60,  account:'Muster GmbH',      contact:'Klaus Huber', role:'Einkaufsleiter', goal:'Angebotsnachfass + GF-Einbindung' },
+    { id:'a2', time:'14:30', duration:45,  account:'Technik AG',        contact:'Dr. Petra Schwarz', role:'Geschäftsführerin', goal:'Vertragsdetails finalisieren' },
+  ],
+  briefing: {
+    account: 'Muster GmbH',
+    time: '10:00 Uhr, Mo 02.06.2025',
+    participants: [
+      { name:'Klaus Huber', role:'Einkaufsleiter', influence:'Entscheider', flag: null },
+      { name:'Maria Wolf',  role:'Projektleiterin', influence:'Nutzerin', flag: null },
+    ],
+    economic_buyer_missing: true,
+    last_interaction: {
+      date: '28.05.', type:'Meeting', duration:'42 Min',
+      summary:'Pilotprojekt positiv bewertet; GF-Freigabe steht aus. 24.05. Nachfass-Mail: keine Antwort.',
+      days_silent: 5,
+    },
+    open_items: [
+      { ref:'AN-2025-0341', type:'Angebot', detail:'48.000 € · Alter: 5 Tage · gültig bis 30.06.' },
+      { ref:'RK-2025-0089', type:'Reklamation', detail:'Lieferverzug KW18 · Status: offen' },
+    ],
+    arguments: [
+      { text:'Wartungsvertrag senkt Ausfallzeit um Ø 23 %', evidence:'Referenz aus 3 vergleichbaren Kunden' },
+      { text:'Preisgarantie läuft 30.06. ab – danach +8 %', evidence:'Aktuelle Preisliste' },
+      { text:'ERP-Schnittstelle bereits getestet – kein IT-Aufwand intern', evidence:'Technisches Memo 22.05.' },
+    ],
+    objections: [
+      { text:'"Zu teuer"',     counter:'ROI: Break-Even nach 11 Monaten – Kalkulation liegt vor.' },
+      { text:'"Intern lösen"', counter:'Personalkosten-Vergleich: intern ~38 % teurer.' },
+      { text:'"Kein Budget"',  counter:'Leasing-Option verfügbar: ab 890 €/Monat.' },
+    ],
+    next_step: '"Herr Huber, wenn heute alles passt – wäre ein Kick-off-Datum im Juli für Sie realistisch?"',
+  },
+  postcall: {
+    account: 'Muster GmbH',
+    date: '02.06.2025',
+    duration: 42,
+    crm_note: {
+      summary: 'Produktiver Termin. K. Huber signalisiert klares Interesse; Entscheidung verzögert sich wegen GF-Freigabe (F. Muster, Zeichnungsgrenze >40k€). M. Wolf bestätigt technische Eignung. IT-Schnittstellen-Prüfung läuft intern (ca. 1 Woche). Rekla RK-2025-0089 wurde angesprochen.',
+      open_points: [
+        'GF-Freigabe: F. Muster muss einbezogen werden',
+        'IT: Schnittstellen-Prüfung (Ergebnis ca. KW24)',
+      ],
+      next_steps: [
+        { action:'GF-Termin mit F. Muster',           owner:'K. Huber',    due:'09.06.' },
+        { action:'Schnittstellen-Doku an IT senden',  owner:'T. Maier',    due:'04.06.' },
+        { action:'Angebot aktualisieren (Leasing)',    owner:'T. Maier',    due:'05.06.' },
+        { action:'Rekla-Update RK-2025-0089',         owner:'T. Maier',    due:'03.06.' },
+        { action:'Nachfass-Call (7-Tage-Folge)',      owner:'T. Maier',    due:'09.06.' },
+      ],
+    },
+    coaching: {
+      strength_title: 'Einwandbehandlung mit Zahlen',
+      strength_text: 'Du hast "zu teuer" direkt mit der ROI-Rechnung entkräftet – ohne defensiv zu werden. Konkreter Zahlennachweis im richtigen Moment verschiebt den Ton des Gesprächs. Das schafft Vertrauen.',
+      lever_title: 'Economic Buyer nicht eingebunden',
+      lever_text: 'GF Muster fehlt weiter im Prozess. Du hast ihn erwähnt, aber keinen konkreten nächsten Schritt mit Huber vereinbart, wie du an ihn herankommst. Solange Muster nicht involviert ist, steht die Entscheidung auf Eis.',
+      phrase: '"Herr Huber, damit Herr Muster alles Nötige hat – könnten wir einen 15-Minuten-Info-Call direkt mit ihm einplanen? Sie führen durch, ich liefere die Zahlen."',
+      exercise: 'Schreib jetzt 2 Sätze, wie du beim nächsten Kundentermin aktiv den Economic Buyer einbindest – natürlich und ohne umständlich zu klingen.',
+      next_step: 'Bis 04.06.: Konkrete Einladung an K. Huber senden, GF-Meeting vorzubereiten.',
+    },
+    followup: {
+      subject: 'Ihr Angebot AN-2025-0341 – Wartungsvertrag 2025',
+      body: `Guten Tag Herr Huber,
+
+wie in unserem Gespräch besprochen, finden Sie unser aktualisiertes Angebot im Anhang.
+
+Das Wesentliche auf einen Blick:
+• Leistung: Vollwartung inkl. Notfallservice
+• Laufzeit: 24 Monate ab Kick-off
+• Wert: 48.000 € (netto), Leasing ab 890 €/Monat
+• Preisgarantie: gültig bis 30.06.2025
+• Schnittstelle: Dokumentation für IT separat beigefügt
+
+Für Rückfragen stehe ich jederzeit zur Verfügung.
+
+Mit freundlichen Grüßen
+Thomas Maier`,
+    },
+  },
+  kpis: {
+    selling_time:      { value:38,  target:60,  unit:'%',  trend:'up',   label:'Selling Time' },
+    win_rate:          { value:30,  target:36,  unit:'%',  trend:'up',   label:'Win-Rate' },
+    no_decision:       { value:34,  target:22,  unit:'%',  trend:'down', label:'No-Decision-Rate' },
+    forecast_accuracy: { value:71,  target:85,  unit:'%',  trend:'up',   label:'Forecast Accuracy' },
+    offer_age:         { value:12,  target:7,   unit:'d',  trend:'down', label:'Ø Angebotsalter' },
+    followup_sla:      { value:52,  target:48,  unit:'h',  trend:'down', label:'Follow-up SLA' },
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────────────────────
+const state = {
+  view: 'dashboard',
+  briefingLoading: false,
+  briefingGoal: '',
+  postcallStep: 0,
+  crmApproved: false,  crmRejected: false,
+  coachFeedback: null,
+  followupApproved: false, followupRejected: false,
+  followupText: data.postcall.followup.body,
+  followupSubject: data.postcall.followup.subject,
+  intakeText: '',
+  intakeResult: null,
+  intakeApproved: false,
+  intakeProcessing: false,
+  selectedDeal: null,
+};
+
+// ──────────────────────────────────────────────────────────────
+// NAVIGATION
+// ──────────────────────────────────────────────────────────────
+function navigate(view, reset=true) {
+  if (reset) {
+    state.briefingLoading = false;
+    state.postcallStep = 0;
+    state.crmApproved = false; state.crmRejected = false;
+    state.coachFeedback = null;
+    state.followupApproved = false; state.followupRejected = false;
+    state.followupText = data.postcall.followup.body;
+    state.followupSubject = data.postcall.followup.subject;
+    state.intakeText = ''; state.intakeResult = null;
+    state.intakeApproved = false; state.intakeProcessing = false;
+    state.selectedDeal = null;
+  }
+  state.view = view;
+  render();
+}
+
+function render() {
+  document.querySelectorAll('[data-view]').forEach(el => {
+    el.classList.toggle('active', el.dataset.view === state.view);
+  });
+  const main = document.getElementById('main');
+  const views = { dashboard:renderDashboard, briefing:renderBriefing, postcall:renderPostcall,
+                  pipeline:renderPipeline, intake:renderIntake, leadership:renderLeadership };
+  main.innerHTML = `<div class="fade-in p-6 max-w-4xl mx-auto">${(views[state.view]||renderDashboard)()}</div>`;
+}
+
+// ──────────────────────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────────────────────
+const fmt = n => n.toLocaleString('de-DE') + ' €';
+const stageClass = s => ({ Proposal:'badge-proposal', 'Needs Analysis':'badge-needs', Negotiation:'badge-negotiation', Qualified:'badge-qualified' }[s] || 'badge-qualified');
+const riskLabel = r => ({ high:'Hoch', medium:'Mittel', low:'Niedrig' }[r]);
+
+function kpiCard(k) {
+  const kpi = data.kpis[k];
+  const goodNow = (kpi.trend==='up' && kpi.value >= kpi.target) || (kpi.trend==='down' && kpi.value <= kpi.target);
+  const color = goodNow ? 'text-emerald-600' : 'text-amber-500';
+  return `<div class="card text-center">
+    <div class="text-2xl font-bold ${color}">${kpi.value}${kpi.unit}</div>
+    <div class="text-xs text-slate-400 mt-1">Ziel: ${kpi.target}${kpi.unit}</div>
+    <div class="text-xs font-medium text-slate-600 mt-2">${kpi.label}</div>
+  </div>`;
+}
+
+// ──────────────────────────────────────────────────────────────
+// SCREEN: DASHBOARD
+// ──────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const topDeals = data.deals.slice(0,3);
+  return `
+    <div class="mb-6">
+      <div class="text-xl font-semibold text-slate-800">Guten Morgen, Thomas. ☀️</div>
+      <div class="text-sm text-slate-400 mt-0.5">Montag, 02. Juni 2025 · Hier ist Ihr Tages-Briefing.</div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="section-title">⚠ Frühwarnungen</div>
+    <div class="space-y-2 mb-6">
+      ${data.alerts.map(a => `
+        <div class="flex items-start gap-3 px-4 py-3 rounded-lg text-sm ${a.type==='danger' ? 'bg-red-50 border border-red-200 text-red-800' : 'bg-amber-50 border border-amber-200 text-amber-800'}">
+          <span>${a.type==='danger' ? '🔴' : '🟡'}</span>
+          <span>${a.text}</span>
+        </div>`).join('')}
+    </div>
+
+    <!-- Prioritäre Deals -->
+    <div class="section-title">🎯 Prioritäre Deals heute</div>
+    <div class="space-y-3 mb-6">
+      ${topDeals.map((d,i) => `
+        <div class="card flex items-center justify-between gap-4 cursor-pointer hover:border-indigo-300 transition-colors" onclick="openDeal('${d.id}')">
+          <div class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">${i+1}</div>
+            <div>
+              <div class="font-medium text-sm">${d.account}</div>
+              <div class="text-xs text-slate-400">${d.title} · ${fmt(d.value)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-xs text-slate-400">KI-Score</div>
+              <div class="font-semibold text-sm ${d.prob_ai >= 60 ? 'text-emerald-600' : d.prob_ai >= 45 ? 'text-amber-600' : 'text-red-600'}">${d.prob_ai} %</div>
+            </div>
+            <span class="risk-${d.risk} text-xs px-2 py-1 rounded-full font-medium">${riskLabel(d.risk)}</span>
+            <span class="px-2 py-1 rounded-md text-xs font-medium ${stageClass(d.stage)}">${d.stage}</span>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Termine heute -->
+    <div class="section-title">📅 Termine heute</div>
+    <div class="space-y-2 mb-6">
+      ${data.appointments.map(a => `
+        <div class="card flex items-center justify-between cursor-pointer hover:border-indigo-300 transition-colors" onclick="navigate('briefing')">
+          <div class="flex items-center gap-3">
+            <div class="text-lg font-bold text-slate-700 w-14">${a.time}</div>
+            <div>
+              <div class="font-medium text-sm">${a.account}</div>
+              <div class="text-xs text-slate-400">${a.contact} · ${a.role} · ${a.duration} Min</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-indigo-600 bg-indigo-50 px-2 py-1 rounded">Briefing bereit ✓</span>
+            <button class="btn-primary text-xs py-1 px-3">Briefing öffnen →</button>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Quick KPIs -->
+    <div class="section-title">📊 KPIs (Teamübersicht)</div>
+    <div class="grid grid-cols-3 gap-3">
+      ${['selling_time','win_rate','no_decision'].map(kpiCard).join('')}
+    </div>`;
+}
+
+// ──────────────────────────────────────────────────────────────
+// SCREEN: BRIEFING
+// ──────────────────────────────────────────────────────────────
+function renderBriefing() {
+  const b = data.briefing;
+  if (state.briefingLoading) {
+    return `
+      <div class="mb-6 flex items-center justify-between">
+        <div><div class="text-xl font-semibold">Termin-Briefing</div>
+        <div class="text-sm text-slate-400">${b.account} · ${b.time}</div></div>
+      </div>
+      <div class="card flex flex-col items-center justify-center py-16 text-slate-400">
+        <div class="spinner text-3xl mb-4">⟳</div>
+        <div class="font-medium text-slate-600">KI generiert Briefing…</div>
+        <div class="text-sm mt-1">Research Agent aggregiert CRM-Daten und Web-Quellen</div>
+      </div>`;
+  }
+  return `
+    <div class="mb-6 flex items-start justify-between">
+      <div>
+        <div class="text-xl font-semibold">📋 Termin-Briefing</div>
+        <div class="text-sm text-slate-400 mt-0.5">${b.account} · ${b.time}</div>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn-secondary text-xs" onclick="regenBriefing()">↺ Neu generieren</button>
+        <button class="btn-primary text-xs" onclick="navigate('postcall')">→ Post-Call Review</button>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+
+      <!-- Teilnehmer -->
+      <div class="card">
+        <div class="section-title">👥 Teilnehmer</div>
+        ${b.participants.map(p => `
+          <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+            <div>
+              <span class="font-medium text-sm">${p.name}</span>
+              <span class="text-slate-400 text-sm"> · ${p.role}</span>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">${p.influence}</span>
+          </div>`).join('')}
+        ${b.economic_buyer_missing ? `
+          <div class="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+            ⚠ Economic Buyer (GF F. Muster) noch nicht in den Prozess eingebunden
+          </div>` : ''}
+      </div>
+
+      <!-- Letzte Interaktion -->
+      <div class="card">
+        <div class="section-title">🕐 Letzte Interaktion</div>
+        <div class="text-sm">${b.last_interaction.date} ${b.last_interaction.type} (${b.last_interaction.duration}): ${b.last_interaction.summary}</div>
+        ${b.last_interaction.days_silent >= 3 ? `
+          <div class="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+            ⚠ ${b.last_interaction.days_silent} Tage Stille nach letztem Mail
+          </div>` : ''}
+      </div>
+
+      <!-- Offene Vorgänge -->
+      <div class="card">
+        <div class="section-title">📁 Offene Vorgänge</div>
+        ${b.open_items.map(i => `
+          <div class="flex items-center gap-3 py-1.5 border-b border-slate-100 last:border-0">
+            <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${i.ref}</span>
+            <span class="text-xs font-medium text-slate-500">${i.type}</span>
+            <span class="text-sm text-slate-700">${i.detail}</span>
+          </div>`).join('')}
+      </div>
+
+      <!-- 3 Argumente -->
+      <div class="card">
+        <div class="section-title">💡 3 Argumente für heute</div>
+        <div class="space-y-2">
+          ${b.arguments.map((a,i) => `
+            <div class="flex gap-3 items-start">
+              <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">${i+1}</div>
+              <div>
+                <div class="text-sm font-medium">${a.text}</div>
+                <div class="text-xs text-slate-400">Basis: ${a.evidence}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Einwände -->
+      <div class="card">
+        <div class="section-title">🛡 Erwartete Einwände</div>
+        <div class="space-y-2">
+          ${b.objections.map(o => `
+            <div class="flex gap-3 items-start">
+              <span class="text-sm font-medium text-slate-700 flex-shrink-0">${o.text}</span>
+              <span class="text-slate-400 text-xs">→</span>
+              <span class="text-sm text-slate-600">${o.counter}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Next Step -->
+      <div class="card bg-indigo-50 border-indigo-200">
+        <div class="section-title text-indigo-700">🎯 Vorgeschlagener Next Step</div>
+        <div class="text-sm font-medium text-indigo-900 italic">${b.next_step}</div>
+      </div>
+
+      <!-- Ziel ergänzen -->
+      <div class="card">
+        <div class="section-title">✏️ Gesprächsziel ergänzen (optional)</div>
+        <div class="flex gap-2">
+          <input type="text" id="goal-input" placeholder="z.B. GF-Meeting konkret vereinbaren"
+            value="${state.briefingGoal}"
+            class="flex-1 text-sm" />
+          <button class="btn-secondary" onclick="saveGoal()">Speichern</button>
+        </div>
+        ${state.briefingGoal ? `<div class="text-xs text-emerald-600 mt-2">✓ Ziel gespeichert – wird im nächsten Briefing berücksichtigt.</div>` : ''}
+      </div>
+
+    </div>`;
+}
+
+function regenBriefing() {
+  state.briefingLoading = true;
+  render();
+  setTimeout(() => { state.briefingLoading = false; render(); }, 2200);
+}
+
+function saveGoal() {
+  state.briefingGoal = document.getElementById('goal-input').value;
+  navigate('briefing', false);
+}
+
+// ──────────────────────────────────────────────────────────────
+// SCREEN: POST-CALL REVIEW
+// ──────────────────────────────────────────────────────────────
+function renderPostcall() {
+  const pc = data.postcall;
+  const steps = ['CRM-Notiz & Next Steps','Mikrocoaching','Follow-up E-Mail'];
+  const done  = [state.crmApproved||state.crmRejected, state.coachFeedback!==null, state.followupApproved||state.followupRejected];
+  const allDone = done.every(Boolean);
+
+  return `
+    <div class="mb-6 flex items-start justify-between">
+      <div>
+        <div class="text-xl font-semibold">⚡ Post-Call Review</div>
+        <div class="text-sm text-slate-400 mt-0.5">${pc.account} · ${pc.date} · ${pc.duration} Min</div>
+      </div>
+      ${allDone ? `<div class="approved-banner">✓ Alle Freigaben erteilt – Autopilot abgeschlossen</div>` : ''}
+    </div>
+
+    <!-- Step tabs -->
+    <div class="flex gap-2 mb-5">
+      ${steps.map((s,i) => `
+        <button onclick="setStep(${i})"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all border
+            ${state.postcallStep===i ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}">
+          ${done[i] ? `<span class="${state.postcallStep===i?'text-white':'text-emerald-500'}">✓</span>` : `<span class="w-5 h-5 rounded-full ${state.postcallStep===i?'bg-indigo-500':'bg-slate-200'} inline-flex items-center justify-center text-xs ${state.postcallStep===i?'text-white':'text-slate-600'}">${i+1}</span>`}
+          ${s}
+        </button>`).join('')}
+    </div>
+
+    ${state.postcallStep===0 ? renderCRMStep(pc) : ''}
+    ${state.postcallStep===1 ? renderCoachStep(pc) : ''}
+    ${state.postcallStep===2 ? renderFollowupStep(pc) : ''}
+
+    <!-- Navigation -->
+    <div class="flex justify-between mt-4">
+      ${state.postcallStep > 0 ? `<button class="btn-secondary" onclick="setStep(${state.postcallStep-1})">← Zurück</button>` : '<div></div>'}
+      ${state.postcallStep < 2 ? `<button class="btn-primary" onclick="setStep(${state.postcallStep+1})">Weiter →</button>` : '<div></div>'}
+    </div>`;
+}
+
+function renderCRMStep(pc) {
+  if (state.crmApproved) return `<div class="approved-banner">✓ CRM-Notiz und Next Steps wurden gespeichert.</div>`;
+  if (state.crmRejected) return `<div class="rejected-banner">✗ Abgelehnt – Notiz wurde verworfen.</div>`;
+  const ns = pc.crm_note;
+  return `
+    <div class="space-y-4">
+      <div class="card">
+        <div class="section-title">📝 Zusammenfassung</div>
+        <div class="text-sm text-slate-700 leading-relaxed">${ns.summary}</div>
+        <div class="mt-3">
+          <div class="text-xs font-medium text-slate-500 mb-1">Offene Punkte</div>
+          ${ns.open_points.map(p => `<div class="text-sm text-slate-600 flex gap-2 py-0.5"><span class="text-slate-400">•</span>${p}</div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">✅ Next Steps</div>
+        <table class="w-full text-sm">
+          <thead><tr class="text-xs text-slate-400 text-left">
+            <th class="pb-2 font-medium">Aufgabe</th>
+            <th class="pb-2 font-medium">Owner</th>
+            <th class="pb-2 font-medium">Fällig</th>
+          </tr></thead>
+          <tbody>
+            ${ns.next_steps.map(s => `<tr class="border-t border-slate-100">
+              <td class="py-2 pr-4">${s.action}</td>
+              <td class="py-2 pr-4 text-slate-500">${s.owner}</td>
+              <td class="py-2 font-mono text-slate-500">${s.due}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="flex gap-3">
+        <button class="btn-success" onclick="approveCRM()">✓ Freigeben & ins CRM schreiben</button>
+        <button class="btn-danger"  onclick="rejectCRM()">✗ Ablehnen</button>
+      </div>
+    </div>`;
+}
+
+function renderCoachStep(pc) {
+  const c = pc.coaching;
+  return `
+    <div class="space-y-3">
+      <div class="card border-l-4 border-emerald-400">
+        <div class="section-title text-emerald-700">💪 Stärke</div>
+        <div class="text-sm font-semibold mb-1">${c.strength_title}</div>
+        <div class="text-sm text-slate-600">${c.strength_text}</div>
+      </div>
+      <div class="card border-l-4 border-amber-400">
+        <div class="section-title text-amber-700">🎯 Hebel</div>
+        <div class="text-sm font-semibold mb-1">${c.lever_title}</div>
+        <div class="text-sm text-slate-600">${c.lever_text}</div>
+      </div>
+      <div class="card border-l-4 border-indigo-400">
+        <div class="section-title text-indigo-700">💬 Beispiel-Formulierung</div>
+        <div class="text-sm italic text-slate-700">${c.phrase}</div>
+      </div>
+      <div class="card border-l-4 border-purple-400">
+        <div class="section-title text-purple-700">✏️ Mini-Übung (3 Min)</div>
+        <div class="text-sm text-slate-600">${c.exercise}</div>
+      </div>
+      <div class="card border-l-4 border-rose-400">
+        <div class="section-title text-rose-700">📌 Next Step</div>
+        <div class="text-sm font-medium text-slate-700">${c.next_step}</div>
+      </div>
+      ${state.coachFeedback ? `
+        <div class="approved-banner">✓ Feedback gespeichert: ${state.coachFeedback==='helpful' ? 'Hilfreich 👍' : 'Nicht hilfreich 👎'} – danke, das verbessert das System.</div>` : `
+        <div class="card bg-slate-50">
+          <div class="text-sm text-slate-500 mb-3">War dieses Coaching hilfreich?</div>
+          <div class="flex gap-3">
+            <button class="btn-success" onclick="setCoachFeedback('helpful')">👍 Hilfreich</button>
+            <button class="btn-secondary" onclick="setCoachFeedback('not_helpful')">👎 Nicht hilfreich</button>
+          </div>
+        </div>`}
+    </div>`;
+}
+
+function renderFollowupStep(pc) {
+  if (state.followupApproved) return `<div class="approved-banner">✓ Follow-up E-Mail wird versendet. Wiedervorlage in 7 Tagen gebucht.</div>`;
+  if (state.followupRejected) return `<div class="rejected-banner">✗ Abgelehnt – E-Mail wurde verworfen.</div>`;
+  return `
+    <div class="space-y-3">
+      <div class="card">
+        <div class="section-title">📧 E-Mail Entwurf – zur Freigabe</div>
+        <div class="mb-3">
+          <label class="text-xs font-medium text-slate-500 mb-1 block">Betreff</label>
+          <input type="text" id="fu-subject" value="${state.followupSubject}" class="text-sm" oninput="state.followupSubject=this.value" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-500 mb-1 block">Text</label>
+          <textarea id="fu-body" rows="10" class="text-sm font-mono" oninput="state.followupText=this.value">${state.followupText}</textarea>
+        </div>
+      </div>
+      <div class="card bg-indigo-50 border-indigo-200">
+        <div class="text-xs text-indigo-700 font-medium mb-1">📅 Geplante Nachfass-Sequenz</div>
+        <div class="text-xs text-indigo-600 space-y-1">
+          <div>Tag 3 · Kurz-Nachfass ("Sind Fragen aufgetaucht?")</div>
+          <div>Tag 7 · Entscheidungsstand ("Wie ist der Stand intern?")</div>
+          <div>Tag 14 · Prompt an Sie: persönlicher Anruf empfohlen</div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button class="btn-success" onclick="approveFollowup()">✓ Freigeben & senden</button>
+        <button class="btn-danger"  onclick="rejectFollowup()">✗ Ablehnen</button>
+      </div>
+    </div>`;
+}
+
+function setStep(i)         { state.postcallStep = i; render(); }
+function approveCRM()       { state.crmApproved = true; render(); setTimeout(()=>setStep(1), 800); }
+function rejectCRM()        { state.crmRejected = true; render(); }
+function setCoachFeedback(f){ state.coachFeedback = f; render(); }
+function approveFollowup()  { state.followupApproved = true; render(); }
+function rejectFollowup()   { state.followupRejected = true; render(); }
+
+// ──────────────────────────────────────────────────────────────
+// SCREEN: PIPELINE
+// ──────────────────────────────────────────────────────────────
+function renderPipeline() {
+  const d = state.selectedDeal ? data.deals.find(x=>x.id===state.selectedDeal) : null;
+  if (d) return renderDealDetail(d);
+  const total = data.deals.reduce((s,d)=>s+d.value,0);
+  return `
+    <div class="mb-6 flex items-start justify-between">
+      <div>
+        <div class="text-xl font-semibold">📊 Pipeline</div>
+        <div class="text-sm text-slate-400 mt-0.5">${data.deals.length} offene Deals · Gesamt: ${fmt(total)}</div>
+      </div>
+    </div>
+    <div class="card p-0 overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr class="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <th class="text-left px-4 py-3">Account</th>
+            <th class="text-left px-4 py-3">Stage</th>
+            <th class="text-right px-4 py-3">Wert</th>
+            <th class="text-right px-4 py-3">Rep %</th>
+            <th class="text-right px-4 py-3">KI %</th>
+            <th class="text-center px-4 py-3">Risiko</th>
+            <th class="text-right px-4 py-3">Inaktiv</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.deals.map(d => `
+            <tr class="deal-row border-b border-slate-100 last:border-0" onclick="openDeal('${d.id}')">
+              <td class="px-4 py-3">
+                <div class="font-medium">${d.account}</div>
+                <div class="text-xs text-slate-400">${d.title}</div>
+              </td>
+              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-medium ${stageClass(d.stage)}">${d.stage}</span></td>
+              <td class="px-4 py-3 text-right font-mono font-medium">${fmt(d.value)}</td>
+              <td class="px-4 py-3 text-right text-slate-500">${d.prob_rep} %</td>
+              <td class="px-4 py-3 text-right font-semibold ${d.prob_ai>=60?'text-emerald-600':d.prob_ai>=45?'text-amber-600':'text-red-600'}">${d.prob_ai} %</td>
+              <td class="px-4 py-3 text-center"><span class="risk-${d.risk} text-xs px-2 py-0.5 rounded-full font-medium">${riskLabel(d.risk)}</span></td>
+              <td class="px-4 py-3 text-right ${d.days_inactive>=14?'text-red-600 font-semibold':d.days_inactive>=7?'text-amber-600':''}">${d.days_inactive}d</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderDealDetail(d) {
+  const absDiff = Math.abs(d.prob_rep - d.prob_ai);
+  return `
+    <div class="mb-5 flex items-center gap-3">
+      <button class="btn-secondary text-xs" onclick="state.selectedDeal=null;render()">← Pipeline</button>
+      <div>
+        <div class="text-xl font-semibold">${d.account}</div>
+        <div class="text-sm text-slate-400">${d.title}</div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <div class="card"><div class="text-xs text-slate-400">Wert</div><div class="text-xl font-bold">${fmt(d.value)}</div></div>
+      <div class="card"><div class="text-xs text-slate-400">Stage</div><div class="text-xl font-bold"><span class="${stageClass(d.stage)} px-2 py-0.5 rounded text-base">${d.stage}</span></div></div>
+      <div class="card"><div class="text-xs text-slate-400">Rep-Wahrscheinlichkeit</div><div class="text-xl font-bold">${d.prob_rep} %</div></div>
+      <div class="card"><div class="text-xs text-slate-400">KI-Wahrscheinlichkeit</div><div class="text-xl font-bold ${d.prob_ai>=60?'text-emerald-600':d.prob_ai>=45?'text-amber-600':'text-red-600'}">${d.prob_ai} %</div></div>
+    </div>
+    ${absDiff > 15 ? `
+      <div class="card bg-amber-50 border-amber-200 mb-4">
+        <div class="text-sm text-amber-800 font-medium">⚠ Forecast-Abweichung: ${absDiff} Prozentpunkte (Rep ${d.prob_rep} % vs. KI ${d.prob_ai} %)</div>
+        <div class="text-xs text-amber-700 mt-1">Empfehlung: Deal-Signale prüfen – insbesondere Stakeholder-Abdeckung und letzte Aktivität.</div>
+      </div>` : ''}
+    <div class="grid grid-cols-3 gap-4 mb-4">
+      <div class="card text-center"><div class="text-xs text-slate-400">No-Decision-Risiko</div><div class="mt-1"><span class="risk-${d.risk} px-3 py-1 rounded-full text-sm font-medium">${riskLabel(d.risk)}</span></div></div>
+      <div class="card text-center"><div class="text-xs text-slate-400">Inaktiv seit</div><div class="text-xl font-bold ${d.days_inactive>=14?'text-red-600':d.days_inactive>=7?'text-amber-600':''}">${d.days_inactive}d</div></div>
+      <div class="card text-center"><div class="text-xs text-slate-400">Tage in Stage</div><div class="text-xl font-bold">${d.days_in_stage}</div></div>
+    </div>
+    <div class="flex gap-3">
+      <button class="btn-primary" onclick="navigate('briefing')">Briefing öffnen</button>
+      <button class="btn-secondary" onclick="navigate('postcall')">Post-Call Review</button>
+    </div>`;
+}
+
+function openDeal(id) { state.selectedDeal = id; render(); }
+
+// ──────────────────────────────────────────────────────────────
+// SCREEN: VOICE / TEXT INTAKE
+// ──────────────────────────────────────────────────────────────
+const intakeExamples = [
+  'Muster GmbH: K. Huber hat angerufen. GF-Meeting ist für 10.06. bestätigt.',
+  'Bau & Plan: Entscheider wechselt – neuer Kontakt ist Fr. Berger ab Juli.',
+  'Technik AG: Vertrag kommt diese Woche. Bitte Liefertermin für KW25 koordinieren.',
+];
+
+function renderIntake() {
+  return `
+    <div class="mb-6">
+      <div class="text-xl font-semibold">🎙️ Voice / Text Intake</div>
+      <div class="text-sm text-slate-400 mt-0.5">Updates per Text oder Sprache eingeben – KI strukturiert und leitet weiter.</div>
+    </div>
+
+    ${!state.intakeResult ? `
+      <div class="card mb-4">
+        <div class="section-title">✍️ Nachricht eingeben</div>
+        <textarea id="intake-input" rows="4" placeholder="z.B.: Muster GmbH – Huber hat angerufen, GF-Meeting bestätigt für 10.06. Bitte Wiedervorlage eintragen."
+          class="text-sm mb-3" oninput="state.intakeText=this.value">${state.intakeText}</textarea>
+        <div class="flex gap-2 flex-wrap">
+          <button class="btn-primary" onclick="processIntake()">Verarbeiten →</button>
+          <button class="btn-secondary" onclick="simulateVoice()">🎙️ Spracheingabe simulieren</button>
+        </div>
+        <div class="mt-3">
+          <div class="text-xs text-slate-400 mb-2">Beispiele:</div>
+          <div class="flex gap-2 flex-wrap">
+            ${intakeExamples.map((e,i) => `
+              <button class="text-xs border border-slate-200 rounded px-2 py-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600 transition-colors"
+                onclick="setExample(${i})">${e.substring(0,45)}…</button>`).join('')}
+          </div>
+        </div>
+      </div>` : ''}
+
+    ${state.intakeProcessing ? `
+      <div class="card flex flex-col items-center justify-center py-12 text-slate-400">
+        <div class="spinner text-3xl mb-4">⟳</div>
+        <div class="font-medium text-slate-600">KI verarbeitet Eingabe…</div>
+        <div class="text-sm mt-1">Intent-Klassifikation · Entity-Extraktion · Routing</div>
+      </div>` : ''}
+
+    ${state.intakeResult && !state.intakeProcessing ? renderIntakeResult() : ''}`;
+}
+
+function renderIntakeResult() {
+  const r = state.intakeResult;
+  if (state.intakeApproved) return `
+    <div class="approved-banner mb-4">✓ Aktion ausgeführt: ${r.routing_label}</div>
+    <button class="btn-secondary" onclick="resetIntake()">+ Neue Eingabe</button>`;
+  return `
+    <div class="card mb-4">
+      <div class="section-title">🔍 KI-Verarbeitung – Vorschau</div>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div><div class="text-xs text-slate-400 mb-1">Erkannter Intent</div>
+          <span class="text-xs font-medium bg-indigo-100 text-indigo-700 px-2 py-1 rounded">${r.intent}</span></div>
+        <div><div class="text-xs text-slate-400 mb-1">Routing-Ziel</div>
+          <span class="text-xs font-medium bg-slate-100 text-slate-700 px-2 py-1 rounded">${r.routing_label}</span></div>
+        ${r.account ? `<div><div class="text-xs text-slate-400 mb-1">Account</div><div class="text-sm font-medium">${r.account}</div></div>` : ''}
+        ${r.due ? `<div><div class="text-xs text-slate-400 mb-1">Fällig</div><div class="text-sm font-medium">${r.due}</div></div>` : ''}
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
+        <div class="text-xs text-slate-500 mb-1 font-medium">Geplante Aktion:</div>
+        <div class="text-sm text-slate-700">${r.action}</div>
+      </div>
+      <div class="flex gap-3">
+        <button class="btn-success" onclick="approveIntake()">✓ Bestätigen & ausführen</button>
+        <button class="btn-danger"  onclick="resetIntake()">✗ Verwerfen</button>
+      </div>
+    </div>`;
+}
+
+function processIntake() {
+  const text = state.intakeText.trim();
+  if (!text) return;
+  state.intakeProcessing = true;
+  render();
+  setTimeout(() => {
+    state.intakeProcessing = false;
+    if (/GF.Meeting|bestätigt|Termin|Call/i.test(text)) {
+      state.intakeResult = { intent:'CRM-Update + Aufgabe', routing_label:'CRM Agent + Calendar Agent',
+        account: text.match(/(Muster|Technik|Bau|Logistik|Metall)/i)?.[0] + ' GmbH' || 'Erkannter Account',
+        due: '10.06.', action:`CRM-Notiz: "${text.substring(0,80)}…" · Wiedervorlage angelegt.` };
+    } else if (/Kontakt|Entscheider|neu/i.test(text)) {
+      state.intakeResult = { intent:'Kontakt-Update', routing_label:'CRM Agent',
+        account: text.match(/(Muster|Technik|Bau|Logistik|Metall)/i)?.[0] + ' GmbH' || 'Erkannter Account',
+        due: null, action:`Kontaktdaten aktualisieren: "${text.substring(0,80)}…"` };
+    } else {
+      state.intakeResult = { intent:'Allgemeine Notiz', routing_label:'Notiz-Speicherung',
+        account: null, due: null, action:`Notiz gespeichert: "${text.substring(0,80)}…"` };
+    }
+    render();
+  }, 1800);
+}
+
+function simulateVoice() {
+  const sample = intakeExamples[Math.floor(Math.random()*intakeExamples.length)];
+  state.intakeText = sample;
+  state.intakeProcessing = true;
+  render();
+  setTimeout(() => {
+    state.intakeProcessing = false;
+    state.intakeResult = { intent:'CRM-Update', routing_label:'CRM Agent + Wiedervorlage',
+      account:'Muster GmbH', due:'10.06.',
+      action:`STT-Transkript verarbeitet. CRM-Notiz vorbereitet: "${sample.substring(0,80)}…" · Wiedervorlage vorgeschlagen.` };
+    render();
+  }, 2000);
+}
+
+function setExample(i) { state.intakeText = intakeExamples[i]; render(); }
+function approveIntake() { state.intakeApproved = true; render(); }
+function resetIntake()   { state.intakeText=''; state.intakeResult=null; state.intakeApproved=false; state.intakeProcessing=false; render(); }
+
+// ──────────────────────────────────────────────────────────────
+// SCREEN: LEADERSHIP BOARD
+// ──────────────────────────────────────────────────────────────
+function renderLeadership() {
+  const kpis = data.kpis;
+  const heatmap = [
+    { rep:'T. Maier',   area:'Economic-Buyer-Einbindung', freq:4, trend:'stable'   },
+    { rep:'A. Klein',   area:'Follow-up-Timing',          freq:6, trend:'improving' },
+    { rep:'M. Berger',  area:'Einwandbehandlung',          freq:3, trend:'improving' },
+    { rep:'S. Müller',  area:'Abschluss-Fragen',           freq:5, trend:'declining' },
+  ];
+  const forecast = [
+    { rep:'T. Maier',  submitted:224000, ai:198000 },
+    { rep:'A. Klein',  submitted:185000, ai:190000 },
+    { rep:'M. Berger', submitted:310000, ai:245000 },
+    { rep:'S. Müller', submitted:142000, ai:160000 },
+  ];
+  return `
+    <div class="mb-6 flex items-start justify-between">
+      <div>
+        <div class="text-xl font-semibold">📈 Leadership Board</div>
+        <div class="text-sm text-slate-400 mt-0.5">Montag, 02. Juni 2025 · Tages-Snapshot</div>
+      </div>
+      <span class="text-xs bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full font-medium">Manager-Ansicht</span>
+    </div>
+
+    <!-- KPIs -->
+    <div class="section-title">📊 Team-KPIs (Pilot, 4 Reps)</div>
+    <div class="grid grid-cols-3 gap-3 mb-6">
+      ${Object.keys(kpis).map(kpiCard).join('')}
+    </div>
+
+    <!-- Frühwarnungen -->
+    <div class="section-title">⚠ Frühwarnungen</div>
+    <div class="space-y-2 mb-6">
+      ${data.alerts.map(a => `
+        <div class="flex items-start gap-3 px-4 py-3 rounded-lg text-sm ${a.type==='danger' ? 'bg-red-50 border border-red-200 text-red-800' : 'bg-amber-50 border border-amber-200 text-amber-800'}">
+          <span>${a.type==='danger' ? '🔴' : '🟡'}</span><span>${a.text}</span>
+        </div>`).join('')}
+    </div>
+
+    <!-- Coaching-Heatmap -->
+    <div class="section-title">🔥 Coaching-Heatmap – häufigste Entwicklungsfelder</div>
+    <div class="card mb-6">
+      <table class="w-full text-sm">
+        <thead><tr class="text-xs font-semibold text-slate-400 uppercase">
+          <th class="text-left pb-2">Rep</th>
+          <th class="text-left pb-2">Häufigstes Thema</th>
+          <th class="text-right pb-2">Auftritte</th>
+          <th class="text-right pb-2">Trend</th>
+        </tr></thead>
+        <tbody>
+          ${heatmap.map(h => `
+            <tr class="border-t border-slate-100">
+              <td class="py-2 font-medium">${h.rep}</td>
+              <td class="py-2 text-slate-600">${h.area}</td>
+              <td class="py-2 text-right">
+                ${'●'.repeat(Math.min(h.freq,6)).split('').map((_,i)=>`<span class="${i<h.freq?'text-indigo-400':'text-slate-200'}">●</span>`).join('')}
+              </td>
+              <td class="py-2 text-right">
+                <span class="${h.trend==='improving'?'text-emerald-600':h.trend==='declining'?'text-red-500':'text-slate-400'} text-xs font-medium">
+                  ${h.trend==='improving'?'↑ Besser':h.trend==='declining'?'↓ Schlechter':'→ Stabil'}
+                </span>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Forecast-Qualität -->
+    <div class="section-title">🎯 Forecast-Qualität (Quartalsmonat)</div>
+    <div class="card">
+      <table class="w-full text-sm">
+        <thead><tr class="text-xs font-semibold text-slate-400 uppercase">
+          <th class="text-left pb-2">Rep</th>
+          <th class="text-right pb-2">Rep-Forecast</th>
+          <th class="text-right pb-2">KI-Schätzung</th>
+          <th class="text-right pb-2">Abweichung</th>
+        </tr></thead>
+        <tbody>
+          ${forecast.map(f => {
+            const diff = Math.round((f.submitted - f.ai)/f.ai*100);
+            const cls = Math.abs(diff)>20 ? 'text-red-600 font-semibold' : Math.abs(diff)>10 ? 'text-amber-600' : 'text-emerald-600';
+            return `<tr class="border-t border-slate-100">
+              <td class="py-2 font-medium">${f.rep}</td>
+              <td class="py-2 text-right font-mono">${fmt(f.submitted)}</td>
+              <td class="py-2 text-right font-mono text-slate-500">${fmt(f.ai)}</td>
+              <td class="py-2 text-right ${cls}">${diff>0?'+':''}${diff} %</td>
+            </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ──────────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
